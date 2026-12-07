@@ -1,14 +1,15 @@
-# Bombastic – Assignment 2: the game
+# Bombastic – Assignment 3: the game and the chat room
 
-A two-player, Bomberman-inspired game in JavaFX, built without FXML or Scene Builder. Collision detection runs concurrently on a thread pool.
+A two-player, Bomberman-inspired game in JavaFX, built without FXML or Scene Builder, with a built-in chat room over the network. Collision detection runs concurrently on a thread pool, and the chat uses a multi-client server with one thread per client.
 
 ---
 
 ## How to run
 
-1. Open the `assignment2` folder itself in VS Code (File → Open Folder). The `.vscode` settings only apply when this folder is the one opened.
+1. Open the `assignment3` folder itself in VS Code (File → Open Folder). The `.vscode` settings only apply when this folder is the one opened.
 2. JavaFX is configured in `.vscode/settings.json` and `.vscode/launch.json`. If your JavaFX SDK is somewhere else, change the path `/Users/hansmar/javafx/javafx-sdk-25.0.5/lib` in both files.
 3. Run **Run and Debug → Launch Bombastic** (F5). The main class is `Main`.
+4. For the chat, first run **Run and Debug → Launch Server**. The main class is `server.ServerApp`, and it listens on port 8888.
 
 ## How to play
 
@@ -34,17 +35,22 @@ The last player standing wins. If both players lose their last life at the same 
 
 ```
 src/
-├── Main.java                      Starts JavaFX; shuts the thread pool down on exit
+├── Main.java                      Starts JavaFX; shuts down the thread pool and the chat connection on exit
 ├── css/default.css                All styling (style classes and theme colours)
 ├── images/                        Backgrounds and game assets
+├── server/                        The chat server, a separate program (Assignment 3)
+│   ├── ServerApp.java             main(): starts the server on port 8888
+│   ├── Server.java                Accepts connections; the shared list of clients
+│   └── ClientHandler.java         One thread per connected client
 └── bombastic/
     ├── Model, View, Controller    Top-level MVC: shared state and screen switching
-    ├── menu/                      Main menu, settings and chat (Assignment 1)
+    ├── networking/                Message, MessageType and Client (Assignment 3)
+    ├── menu/                      Main menu, settings, chat, and the login menu (Assignment 3)
     └── game/
         ├── GameModel.java         The game state: all entities and the game rules
         ├── GameView.java          Canvas, lives display and result overlay
-        ├── GameController.java   Game loop, keyboard input and thread pool
-        ├── GameSettings.java     Constants: tile size, arena size, number of threads
+        ├── GameController.java    Game loop, keyboard input and thread pool
+        ├── GameSettings.java      Constants: tile size, arena size, number of threads
         ├── CollisionDetection.java  AABB overlap test
         ├── arena/Arena.java       Builds the arena from a char[][] map
         └── entities/              The entity hierarchy (below)
@@ -106,3 +112,15 @@ Collision detection time per frame on my Mac, median over about 800 frames (the 
 The number of threads is set in `GameSettings.COLLISION_THREADS`. The sequential version is still in the code (`GameModel.findCollisions()`) for comparison, with commented-out timing lines in `GameController`.
 
 ---
+
+## Assignment 3: the chat room
+
+**Run:** start `server.ServerApp` (Launch Server, port 8888), then Bombastic. Click Chat, enter a username, `localhost` and `8888`, and click Connect. If no server answers, the login screen shows "Login failed".
+
+**Design:** Client-Server with stream sockets, sending `Message` objects with `ObjectOutputStream` and `ObjectInputStream`. A serializable `Message` has a type (`JOIN`, `EXIT`, `BROADCAST`), a sender and a text. The server accepts connections on its main thread and runs one `ClientHandler` thread per client. On `JOIN` it sends the newcomer every user already online, then announces the newcomer to everyone. Every `BROADCAST` goes to all clients, the sender included, so all clients show the messages in the same order. When a client sends `EXIT` or the connection drops, the server removes it and announces it to the others.
+
+**Thread safety on the server:** the list of clients is shared by all handler threads, so `join`, `leave` and `broadcast` are `synchronized` on the `Server`. Only one thread at a time can change the list or write to a client's stream, so the list can't be corrupted and two messages can't be mixed in one stream. `Message` is immutable, so one message object can safely be shared between threads.
+
+**Thread safety on the client:** one listener thread reads from the socket, so messages are handled one at a time, in order, and the GUI never blocks. The listener never touches the GUI: each message is handed to the JavaFX application thread with `Platform.runLater`, and that thread is the only one that changes the `ChatModel` (thread confinement). So no locks are needed on the client.
+
+**Test:** start the server, then two Bombastic windows logged in with different names. Both windows list both users, messages from either window appear in both in the same order, and when one window closes, the other shows that user leaving.
