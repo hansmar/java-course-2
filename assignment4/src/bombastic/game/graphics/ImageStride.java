@@ -15,9 +15,14 @@ public class ImageStride {
         startTime = System.nanoTime();
     }
 
+    public ImageStride(Image image) {
+        this(1000, new Image[] {image});
+    }
+
     public double getElapsedTime() {
         return (System.nanoTime() - startTime) / 1_000_000.0;
     }
+    
 
     public void render(GraphicsContext gc, double x, double y, double width, double height) {
         int index = (int) (getElapsedTime() / timePerImage) % images.length;

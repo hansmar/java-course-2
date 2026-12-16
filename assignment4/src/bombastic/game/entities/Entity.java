@@ -1,5 +1,6 @@
 package bombastic.game.entities;
 
+import bombastic.game.graphics.ImageStride;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
@@ -9,15 +10,19 @@ public abstract class Entity {
     protected double y;
     protected double width;
     protected double height;
-    protected Image image;
+    protected ImageStride imageStride;
     private boolean removed = false;
 
-    public Entity(double x, double y, double width, double height, Image image) {
+    public Entity(double x, double y, double width, double height, ImageStride imageStride) {
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
-        this.image = image;
+        this.imageStride = imageStride;
+    }
+
+    public Entity(double x, double y, double width, double height, Image image) {
+        this(x, y, width, height, new ImageStride(image));
     }
 
     public double getPositionX() {
@@ -52,6 +57,6 @@ public abstract class Entity {
     }
 
     public void render(GraphicsContext gc) {
-        gc.drawImage(image, x, y, width, height);
+        imageStride.render(gc, x, y, width, height);
     }
 }
