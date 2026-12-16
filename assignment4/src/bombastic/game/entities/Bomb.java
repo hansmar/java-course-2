@@ -1,10 +1,12 @@
 package bombastic.game.entities;
 
+import bombastic.game.graphics.ImageLoader;
+import bombastic.game.graphics.ImageStride;
 import javafx.scene.image.Image;
 
 public class Bomb extends Entity {
 
-    private static final Image IMAGE = new Image(Bomb.class.getResource("/images/bombs/bomb_0.png").toExternalForm());
+    private static final Image[] FRAMES = ImageLoader.loadFrames("/images/bombs/bomb_", 5);
 
     private final Player owner;
     private final int range;
@@ -14,7 +16,7 @@ public class Bomb extends Entity {
     private boolean exploding = false;
 
     public Bomb(double x, double y, double size, Player owner) {
-        super(x, y, size, size, IMAGE);
+        super(x, y, size, size, new ImageStride(400, FRAMES));
         this.owner = owner;
         this.range = owner.getRange();
     }

@@ -1,15 +1,17 @@
 package bombastic.game.entities;
 
+import bombastic.game.graphics.ImageLoader;
+import bombastic.game.graphics.ImageStride;
 import javafx.scene.image.Image;
 
 public class Explosion extends Entity {
 
-    private static final Image IMAGE = new Image(Explosion.class.getResource("/images/explosions/explosion_3.png").toExternalForm());
+    private static final Image[] FRAMES = ImageLoader.loadFrames("/images/explosions/explosion_", 7);
 
     private double timeLeft = 500;
 
     public Explosion(double x, double y, double size) {
-        super(x, y, size, size, IMAGE);
+        super(x, y, size, size, new ImageStride(70, FRAMES));
     }
 
     @Override
