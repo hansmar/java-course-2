@@ -28,4 +28,8 @@ public class ImageStride {
         int index = (int) (getElapsedTime() / timePerImage) % images.length;
         gc.drawImage(images[index], x, y, width, height);
     }
+
+    public void reset() {
+        startTime = System.nanoTime();
+    }
 }

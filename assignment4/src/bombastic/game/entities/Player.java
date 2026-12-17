@@ -1,6 +1,8 @@
 package bombastic.game.entities;
 
 import bombastic.game.GameSettings;
+import bombastic.game.graphics.ImageLoader;
+import bombastic.game.graphics.ImageStride;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 
@@ -27,9 +29,18 @@ public class Player extends Entity {
     private double previousX;
     private double previousY;
 
-    public Player(double x, double y, double size, Image image,
+    private final ImageStride downStride;
+    private final ImageStride upStride;
+    private final ImageStride leftStride;
+    private final ImageStride rightStride;
+
+    public Player(double x, double y, double size, String color,
                   KeyCode upKey, KeyCode downKey, KeyCode leftKey, KeyCode rightKey, KeyCode bombKey) {
-        super(x, y, size, size, image);
+        super(x, y, size, size, walkAnimation(color, "down"));
+        downStride = imageStride;
+        upStride = walkAnimation(color, "up");
+        leftStride = walkAnimation(color, "left");
+        rightStride = walkAnimation(color, "right");
         this.upKey = upKey;
         this.downKey = downKey;
         this.leftKey = leftKey;
@@ -78,6 +89,18 @@ public class Player extends Entity {
         }
         if (movingRight) {
             x += distance;
+        }
+
+        if (movingUp) {
+            imageStride = upStride;
+        } else if (movingDown) {
+            imageStride = downStride;
+        } else if (movingLeft) {
+            imageStride = leftStride;
+        } else if (movingRight) {
+            imageStride = rightStride;
+        } else {
+            imageStride.reset();
         }
     }
 
@@ -149,5 +172,10 @@ public class Player extends Entity {
 
     public int getLives() {
         return lives;
+    }
+
+    private static ImageStride walkAnimation(String color, String direction) {
+        Image[] frames = ImageLoader.loadFrames("/images/players/" + color + "_" + direction + "_", 4);
+        return new ImageStride(120, frames);
     }
 }

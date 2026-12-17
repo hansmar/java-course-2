@@ -31,8 +31,6 @@ public class Arena {
     private final Image grassImage;
     private final Image wallImage;
     private final Image crateImage;
-    private final Image player1Image;
-    private final Image player2Image;
 
     private Player player1;
     private Player player2;
@@ -41,8 +39,6 @@ public class Arena {
         grassImage = new Image(getClass().getResource("/images/terrain/grass.png").toExternalForm());
         wallImage = new Image(getClass().getResource("/images/terrain/wall.png").toExternalForm());
         crateImage = new Image(getClass().getResource("/images/terrain/crate.png").toExternalForm());
-        player1Image = new Image(getClass().getResource("/images/players/red_down_0.png").toExternalForm());
-        player2Image = new Image(getClass().getResource("/images/players/blue_down_0.png").toExternalForm());
     }
 
     public List<Entity> createEntities() {
@@ -64,12 +60,12 @@ public class Arena {
                 } else if (tile == '1') {
                     double playerSize = size * 0.75;
                     double offset = (size - playerSize) / 2;
-                    player1 = new Player(x + offset, y + offset, playerSize, player1Image,
+                    player1 = new Player(x + offset, y + offset, playerSize, "red",
                             KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.SPACE);
                 } else if (tile == '2') {
                     double playerSize = size * 0.75;
                     double offset = (size - playerSize) / 2;
-                    player2 = new Player(x + offset, y + offset, playerSize, player2Image,
+                    player2 = new Player(x + offset, y + offset, playerSize, "blue",
                             KeyCode.I, KeyCode.K, KeyCode.J, KeyCode.L, KeyCode.ENTER);
                 }
             }
