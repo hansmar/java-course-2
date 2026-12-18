@@ -19,4 +19,4 @@ public class AnimationContainer<T extends Animatable> {
             animation.renderAnimation(gc);
         }
     }
-}
+}   

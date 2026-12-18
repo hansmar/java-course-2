@@ -58,7 +58,7 @@ public class GameController {
 
                 gameModel.applyChanges();
 
-                view.render(gameModel.getEntities());
+                view.render(gameModel.getEntities(), gameModel.getAnimations());
                 view.showLives(gameModel.getPlayer1().getLives(), gameModel.getPlayer2().getLives());
 
                 String result = gameModel.getResult();

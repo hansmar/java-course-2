@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 
 import bombastic.Model;
 import bombastic.game.entities.Entity;
+import bombastic.game.graphics.Animatable;
+import bombastic.game.graphics.AnimationContainer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
@@ -52,11 +54,12 @@ public class GameView extends StackPane {
         getStyleClass().add("game-view");
     }
 
-    public void render(List<Entity> entities) {
+    public void render(List<Entity> entities, AnimationContainer<Animatable> animations) {
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
         for (Entity entity : entities) {
             entity.render(gc);
         }
+        animations.renderAnimations(gc);
     }
 
     public void showLives(int redLives, int blueLives) {

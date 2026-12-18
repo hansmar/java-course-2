@@ -1,23 +1,27 @@
 package bombastic.game;
 
 import java.util.List;
-import java.util.ArrayList;
-import bombastic.game.arena.Arena;
-import bombastic.game.entities.Entity;
-import bombastic.game.entities.Player;
-import bombastic.game.entities.PowerUp;
-import bombastic.game.entities.RangePowerUp;
-import bombastic.game.entities.SpeedPowerUp;
-import bombastic.game.entities.Bomb;
-import bombastic.game.entities.CapacityPowerUp;
-import bombastic.game.entities.Crate;
-import bombastic.game.entities.Explosion;
-import bombastic.game.entities.LifePowerUp;
-import bombastic.game.entities.Wall;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.ArrayList;
+
+import bombastic.game.arena.Arena;
+import bombastic.game.entities.Bomb;
+import bombastic.game.entities.CapacityPowerUp;
+import bombastic.game.entities.Crate;
+import bombastic.game.entities.Entity;
+import bombastic.game.entities.Explosion;
+import bombastic.game.entities.LifePowerUp;
+import bombastic.game.entities.Player;
+import bombastic.game.entities.PowerUp;
+import bombastic.game.entities.RangePowerUp;
+import bombastic.game.entities.SpeedPowerUp;
+import bombastic.game.entities.Wall;
+import bombastic.game.graphics.Animatable;
+import bombastic.game.graphics.AnimationContainer;
+import bombastic.game.graphics.CrateBreakAnimation;
 
 public class GameModel {
 
@@ -25,6 +29,7 @@ public class GameModel {
     private final Player player1;
     private final Player player2;
     private final List<Entity> newEntities = new ArrayList<>();
+    private final AnimationContainer<Animatable> animations = new AnimationContainer<>();
 
     public GameModel() {
         Arena arena = new Arena();
@@ -48,6 +53,10 @@ public class GameModel {
         return entities;
     }
 
+    public AnimationContainer<Animatable> getAnimations() {
+        return animations;
+    }
+
     public Player getPlayer1() {
         return player1;
     }
@@ -56,56 +65,11 @@ public class GameModel {
         return player2;
     }
 
-    public List<Entity[]> findCollisions() {
-        return findCollisionsFrom(0, 1);
-    }
-
-    public List<Entity[]> findCollisionsConcurrently(ExecutorService executor, int threads) {
-        List<Callable<List<Entity[]>>> tasks = new ArrayList<>();
-        for (int t = 0; t < threads; t++) {
-            int start = t;
-            tasks.add(() -> findCollisionsFrom(start, threads));
-        }
-
-        List<Entity[]> collisions = new ArrayList<>();
-        try {
-            for (Future<List<Entity[]>> future : executor.invokeAll(tasks)) {
-                collisions.addAll(future.get());
-            }
-        } catch (InterruptedException | ExecutionException e) {
-            throw new RuntimeException(e);
-        }
-        return collisions;
-    }
-
-    private List<Entity[]> findCollisionsFrom(int start, int step) {
-        List<Entity[]> found = new ArrayList<>();
-        for (int i = start; i < entities.size(); i += step) {
-            for (int j = i + 1; j < entities.size(); j++) {
-                Entity a = entities.get(i);
-                Entity b = entities.get(j);
-                if (CollisionDetection.aabb(a, b)) {
-                    found.add(new Entity[] {a, b});
-                }
-            }
-        }
-        return found;
-    }
-
-    public void processCollisions(List<Entity[]> collisions) {
-       for (Entity[] pair : collisions) {
-            // System.out.println(pair[0].getClass().getSimpleName() + " hits " + pair[1].getClass().getSimpleName());
-            pair[0].interact(pair[1]);
-            pair[1].interact(pair[0]);
-        }
-    }
-
     public void addEntity(Entity entity) {
         newEntities.add(entity);
     }
 
     public void applyChanges() {
-
         for (Entity entity : entities) {
             if (entity instanceof Bomb) {
                 Bomb bomb = (Bomb) entity;
@@ -113,6 +77,7 @@ public class GameModel {
                     explode(bomb);
                 }
             } else if (entity instanceof Crate && entity.isRemoved()) {
+                animations.add(new CrateBreakAnimation(entity.getPositionX(), entity.getPositionY(), entity.getWidth()));
                 PowerUp powerUp = createRandomPowerUp(entity.getPositionX(), entity.getPositionY());
                 if (powerUp != null) {
                     addEntity(powerUp);
@@ -176,5 +141,48 @@ public class GameModel {
             }
         }
         return null;
+    }
+
+    public List<Entity[]> findCollisions() {
+        return findCollisionsFrom(0, 1);
+    }
+
+    public List<Entity[]> findCollisionsConcurrently(ExecutorService executor, int threads) {
+        List<Callable<List<Entity[]>>> tasks = new ArrayList<>();
+        for (int t = 0; t < threads; t++) {
+            int start = t;
+            tasks.add(() -> findCollisionsFrom(start, threads));
+        }
+
+        List<Entity[]> collisions = new ArrayList<>();
+        try {
+            for (Future<List<Entity[]>> future : executor.invokeAll(tasks)) {
+                collisions.addAll(future.get());
+            }
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException(e);
+        }
+        return collisions;
+    }
+
+    private List<Entity[]> findCollisionsFrom(int start, int step) {
+        List<Entity[]> found = new ArrayList<>();
+        for (int i = start; i < entities.size(); i += step) {
+            for (int j = i + 1; j < entities.size(); j++) {
+                Entity a = entities.get(i);
+                Entity b = entities.get(j);
+                if (CollisionDetection.aabb(a, b)) {
+                    found.add(new Entity[] {a, b});
+                }
+            }
+        }
+        return found;
+    }
+
+    public void processCollisions(List<Entity[]> collisions) {
+        for (Entity[] pair : collisions) {
+            pair[0].interact(pair[1]);
+            pair[1].interact(pair[0]);
+        }
     }
 }

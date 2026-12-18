@@ -32,4 +32,8 @@ public class ImageStride {
     public void reset() {
         startTime = System.nanoTime();
     }
+
+    public boolean isFinished() {
+        return getElapsedTime() >= timePerImage * images.length;
+    }
 }
